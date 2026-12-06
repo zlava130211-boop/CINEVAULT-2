@@ -1,1337 +1,457 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0a0a0c">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CineVault - Personal OTT Platform</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            red: '#E50914',
-                            dark: '#0A0A0C',
-                            card: '#141418',
-                            elevated: '#1E1E24'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            background-color: #0A0A0C;
-            color: #F3F4F6;
-            overflow-x: hidden;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0A0A0C;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #27272A;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #E50914;
-        }
-
-        /* Hero Gradient Vignette */
-        .hero-vignette {
-            background: linear-gradient(to top, #0A0A0C 5%, rgba(10, 10, 12, 0.7) 50%, rgba(10, 10, 12, 0.3) 100%),
-                        linear-gradient(to right, #0A0A0C 10%, rgba(10, 10, 12, 0.4) 60%, transparent 100%);
-        }
-
-        /* Hide scrollbars for horizontal category pills */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        /* Card Hover Zoom */
-        .movie-card:hover .movie-poster {
-            transform: scale(1.06);
-        }
+        body { font-family: 'Inter', sans-serif; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-brand-red selection:text-white">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-rose-600 selection:text-white">
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- Top Navigation Bar -->
-    <header id="navbar" class="fixed top-0 inset-x-0 z-40 transition-all duration-300 bg-gradient-to-b from-black/90 via-black/60 to-transparent backdrop-blur-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-            <!-- Brand Logo -->
-            <div class="flex items-center gap-2.5 cursor-pointer" onclick="resetFilters()">
-                <div class="w-9 h-9 rounded-xl bg-brand-red flex items-center justify-center shadow-lg shadow-red-600/30">
-                    <i data-lucide="film" class="w-5 h-5 text-white"></i>
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="goHome()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 to-orange-500 flex items-center justify-center shadow-lg shadow-rose-600/30">
+                    <i class="fa-solid fa-play text-white text-lg"></i>
                 </div>
                 <div>
-                    <span class="font-extrabold text-lg sm:text-xl tracking-tight text-white">CINE<span class="text-brand-red">VAULT</span></span>
-                    <span class="hidden sm:inline-block text-[10px] uppercase tracking-widest text-gray-400 ml-2 border border-gray-700 px-1.5 py-0.5 rounded">Exclusive OTT</span>
+                    <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">CineVault</span>
+                    <span class="block text-[10px] text-rose-500 font-semibold tracking-widest uppercase">Personal OTT</span>
                 </div>
             </div>
 
-            <!-- Search Bar (Desktop & Tablet) -->
-            <div class="flex-1 max-w-md mx-2">
-                <div class="relative">
-                    <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input 
-                        type="text" 
-                        id="search-input" 
-                        placeholder="Search movies by title or keyword..." 
-                        oninput="handleSearch(this.value)"
-                        class="w-full bg-white/10 hover:bg-white/15 focus:bg-brand-elevated text-sm text-white placeholder-gray-400 rounded-full pl-10 pr-4 py-2 border border-white/10 focus:border-brand-red focus:outline-none transition-all"
-                    >
-                </div>
-            </div>
-
-            <!-- Right Actions -->
-            <div class="flex items-center gap-2">
-                <!-- Sync Indicator -->
-                <div id="sync-status" title="Cloud Sync Status" class="hidden sm:flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-gray-300">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span id="sync-label">Live</span>
-                </div>
-
-                <!-- Admin Button -->
-                <button 
-                    onclick="openAdminModal()" 
-                    id="admin-nav-btn"
-                    class="flex items-center gap-1.5 bg-white/10 hover:bg-brand-red text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-full border border-white/10 transition-all shadow-sm"
-                >
-                    <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    <span id="admin-btn-text">Admin</span>
+            <div class="flex items-center space-x-3">
+                <button onclick="openAdminModal()" class="flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white px-3.5 py-2 rounded-xl text-sm font-medium border border-slate-800 transition shadow-sm">
+                    <i class="fa-solid fa-lock text-xs text-rose-500"></i>
+                    <span class="hidden sm:inline">Admin</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Main Content Area -->
-    <main class="flex-1 pb-20 md:pb-12">
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
-        <!-- Featured Hero Banner (Hidden when library is empty) -->
-        <section id="hero-section" class="relative w-full h-[68vh] sm:h-[75vh] max-h-[680px] hidden items-end overflow-hidden">
-            <!-- Hero Backdrop Image -->
-            <img 
-                id="hero-backdrop" 
-                src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=1600&q=80" 
-                alt="Featured Movie"
-                onerror="this.src='https://placehold.co/1600x900/141418/E50914?text=Featured+Exclusive+Movie'"
-                class="absolute inset-0 w-full h-full object-cover object-center transition-all duration-700"
-            >
-            <!-- Gradient Overlay -->
-            <div class="absolute inset-0 hero-vignette"></div>
-
-            <!-- Hero Content -->
-            <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-8 sm:pb-12">
-                <div class="max-w-2xl space-y-3 sm:space-y-4">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="bg-brand-red text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md shadow">
-                            Featured Release
-                        </span>
-                        <span id="hero-quality" class="bg-white/15 backdrop-blur-md text-gray-200 text-xs font-semibold px-2.5 py-1 rounded-md border border-white/10">
-                            1080p HD
-                        </span>
-                        <span id="hero-year" class="text-gray-300 text-xs sm:text-sm font-medium">2026</span>
-                        <span class="text-gray-500">•</span>
-                        <span id="hero-category" class="text-gray-300 text-xs sm:text-sm font-medium">Action</span>
-                    </div>
-
-                    <h1 id="hero-title" class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
-                        Featured Title
-                    </h1>
-
-                    <p id="hero-desc" class="text-gray-300 text-sm sm:text-base line-clamp-2 sm:line-clamp-3 leading-relaxed">
-                        Exclusively uploaded for you. Stream online in high definition or download directly to your device.
-                    </p>
-
-                    <!-- Hero CTA Buttons -->
-                    <div class="pt-2 flex flex-wrap items-center gap-3">
-                        <button 
-                            id="hero-watch-btn"
-                            class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-brand-red hover:bg-red-700 text-white font-bold px-6 py-3 rounded-xl shadow-lg shadow-red-600/30 transition-all active:scale-95"
-                        >
-                            <i data-lucide="play" class="w-5 h-5 fill-current"></i>
-                            <span>Watch Now</span>
-                        </button>
-                        <button 
-                            id="hero-download-btn"
-                            class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold px-5 py-3 rounded-xl border border-white/15 transition-all active:scale-95"
-                        >
-                            <i data-lucide="download" class="w-5 h-5"></i>
-                            <span>Download</span>
-                        </button>
-                    </div>
+        <!-- Hero Banner / Featured Section -->
+        <section class="mb-10">
+            <div class="relative rounded-3xl overflow-hidden bg-gradient-to-r from-slate-900 via-slate-900/90 to-slate-950 border border-slate-800/80 p-6 sm:p-10 shadow-2xl">
+                <div class="absolute -right-20 -bottom-20 w-80 h-80 bg-rose-600/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20 mb-4">
+                        <i class="fa-solid fa-circle text-[8px] animate-pulse"></i>
+                        <span>Live Cloud Streaming</span>
+                    </span>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-3">Your Private Movie Library</h1>
+                    <p class="text-slate-400 text-sm sm:text-base leading-relaxed mb-6">Stream and download your personal movie collection anytime, anywhere. Securely managed and synced in real-time.</p>
                 </div>
             </div>
         </section>
 
-        <!-- Clean Empty Library Welcome Screen (Shown when 0 movies exist) -->
-        <section id="zero-movies-hero" class="relative w-full min-h-[75vh] flex flex-col items-center justify-center text-center px-4 pt-24 pb-12">
-            <div class="w-20 h-20 rounded-3xl bg-brand-red/15 border border-brand-red/30 text-brand-red flex items-center justify-center mb-6 shadow-2xl shadow-red-600/20">
-                <i data-lucide="film" class="w-10 h-10"></i>
-            </div>
-            <span class="text-xs font-bold uppercase tracking-widest text-brand-red bg-brand-red/10 border border-brand-red/20 px-3 py-1 rounded-full mb-4">
-                Private Cinema Vault
-            </span>
-            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight max-w-xl mb-3">
-                No Movies Uploaded Yet
-            </h1>
-            <p class="text-sm sm:text-base text-gray-400 max-w-md mb-8 leading-relaxed">
-                Your personal cinema library is currently empty. Click <strong>'Admin'</strong> at the top right or use the button below to upload your first movie.
-            </p>
-            <button 
-                onclick="openAdminModal()" 
-                class="flex items-center justify-center gap-2.5 bg-brand-red hover:bg-red-700 text-white font-bold px-7 py-4 rounded-2xl shadow-xl shadow-red-600/30 transition-all active:scale-95"
-            >
-                <i data-lucide="plus-circle" class="w-5 h-5"></i>
-                <span>+ Upload First Movie (Admin)</span>
-            </button>
-        </section>
-
-        <!-- Filter & Catalog Section (Shown when movies exist) -->
-        <section id="catalog-section" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 sm:mt-6">
-            
-            <!-- Category Filter Pills -->
-            <div class="flex items-center justify-between gap-4 mb-6">
-                <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-                    <button onclick="setCategory('All')" data-cat="All" class="cat-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap bg-brand-red text-white transition-all">
-                        All
-                    </button>
-                    <button onclick="setCategory('Action')" data-cat="Action" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap bg-brand-elevated text-gray-300 hover:bg-white/15 transition-all">
-                        Action
-                    </button>
-                    <button onclick="setCategory('Drama')" data-cat="Drama" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap bg-brand-elevated text-gray-300 hover:bg-white/15 transition-all">
-                        Drama
-                    </button>
-                    <button onclick="setCategory('Comedy')" data-cat="Comedy" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap bg-brand-elevated text-gray-300 hover:bg-white/15 transition-all">
-                        Comedy
-                    </button>
-                    <button onclick="setCategory('Thriller')" data-cat="Thriller" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap bg-brand-elevated text-gray-300 hover:bg-white/15 transition-all">
-                        Thriller
-                    </button>
-                    <button onclick="setCategory('Favorites')" data-cat="Favorites" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap bg-brand-elevated text-gray-300 hover:bg-white/15 transition-all flex items-center gap-1.5">
-                        <i data-lucide="heart" class="w-3.5 h-3.5 text-brand-red"></i>
-                        <span>Favorites</span>
-                    </button>
-                </div>
-
-                <span id="movie-count-badge" class="hidden sm:inline-block text-xs text-gray-400 whitespace-nowrap">
-                    0 Movies
-                </span>
-            </div>
-
-            <!-- Section Heading -->
-            <div class="flex items-center justify-between mb-4">
-                <h2 id="catalog-heading" class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                    <span class="w-1 h-5 bg-brand-red rounded-full"></span>
-                    <span>Exclusive Releases</span>
+        <!-- Movie Library Section -->
+        <section>
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold tracking-tight text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-film text-rose-500"></i>
+                    <span>Available Movies</span>
                 </h2>
+                <span id="movieCount" class="text-xs font-medium text-slate-400 bg-slate-900 px-3 py-1 rounded-full border border-slate-800">0 movies</span>
             </div>
 
-            <!-- Movies Grid -->
-            <div id="movies-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-5">
-                <!-- Movie Cards injected here via JS -->
+            <!-- Movie Grid -->
+            <div id="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+                <!-- Dynamic movies will be inserted here -->
             </div>
 
-            <!-- Empty State (For Search/Filter Mismatch) -->
-            <div id="empty-state" class="hidden flex-col items-center justify-center py-16 text-center px-4">
-                <div class="w-16 h-16 rounded-2xl bg-brand-elevated flex items-center justify-center mb-4 text-gray-500">
-                    <i data-lucide="search-x" class="w-8 h-8"></i>
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden text-center py-20 px-4">
+                <div class="w-16 h-16 bg-slate-900 border border-slate-800 rounded-2xl flex items-center justify-center mx-auto mb-4 text-slate-500 text-2xl">
+                    <i class="fa-solid fa-clapperboard"></i>
                 </div>
-                <h3 class="text-lg font-bold text-white mb-1">No Matching Movies Found</h3>
-                <p class="text-sm text-gray-400 max-w-md mb-5">
-                    No movies match your current search or category filter.
-                </p>
-                <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-brand-elevated hover:bg-white/15 text-sm font-medium text-white transition-all">
-                    Show All Movies
+                <h3 class="text-lg font-semibold text-white mb-1">No Movies Uploaded Yet</h3>
+                <p class="text-slate-400 text-sm max-w-sm mx-auto mb-6">Log in as admin to publish your first movie to the cloud database.</p>
+                <button onclick="openAdminModal()" class="inline-flex items-center space-x-2 bg-rose-600 hover:bg-rose-500 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition shadow-lg shadow-rose-600/20">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Upload First Movie (Admin)</span>
                 </button>
             </div>
         </section>
     </main>
 
-    <!-- Mobile Bottom Navigation Bar (App Feel) -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-brand-dark/95 backdrop-blur-lg border-t border-white/10 px-4 py-2 flex items-center justify-around">
-        <button onclick="resetFilters(); window.scrollTo({top: 0, behavior: 'smooth'})" class="flex flex-col items-center gap-1 text-brand-red p-1">
-            <i data-lucide="home" class="w-5 h-5"></i>
-            <span class="text-[10px] font-medium">Home</span>
-        </button>
-        <button onclick="setCategory('Favorites')" class="flex flex-col items-center gap-1 text-gray-400 hover:text-white p-1">
-            <i data-lucide="heart" class="w-5 h-5"></i>
-            <span class="text-[10px] font-medium">Favorites</span>
-        </button>
-        <button onclick="openHelpModal()" class="flex flex-col items-center gap-1 text-gray-400 hover:text-white p-1">
-            <i data-lucide="help-circle" class="w-5 h-5"></i>
-            <span class="text-[10px] font-medium">Install App</span>
-        </button>
-        <button onclick="openAdminModal()" class="flex flex-col items-center gap-1 text-gray-400 hover:text-white p-1">
-            <i data-lucide="plus-circle" class="w-5 h-5"></i>
-            <span class="text-[10px] font-medium">Admin</span>
-        </button>
-    </nav>
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-900 py-6 mt-12 text-center text-xs text-slate-500">
+        <p>CineVault OTT Platform &bull; Powered by Firebase & GitHub Pages</p>
+    </footer>
 
-    <!-- ===================================================================== -->
-    <!-- MOVIE PLAYER & DOWNLOAD MODAL                                         -->
-    <!-- ===================================================================== -->
-    <div id="player-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-6 overflow-y-auto">
-        <div class="relative w-full max-w-4xl bg-brand-card rounded-2xl border border-white/10 shadow-2xl overflow-hidden my-auto">
-            
-            <!-- Modal Header -->
-            <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-white/10 bg-brand-elevated/60">
-                <div class="flex items-center gap-2 min-w-0">
-                    <span id="modal-badge" class="bg-brand-red text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">HD</span>
-                    <h3 id="modal-title" class="font-bold text-base sm:text-lg text-white truncate">Movie Title</h3>
-                </div>
-                <button onclick="closePlayerModal()" class="p-2 rounded-full bg-white/10 hover:bg-brand-red text-white transition-colors">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+    <!-- Video Player Modal -->
+    <div id="playerModal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden flex flex-col">
+        <div class="flex items-center justify-between p-4 sm:px-8 border-b border-slate-800/60 bg-slate-950/80">
+            <h3 id="playerTitle" class="text-base sm:text-lg font-bold text-white truncate max-w-md">Movie Title</h3>
+            <button onclick="closePlayer()" class="w-10 h-10 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center border border-slate-800 transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <div class="flex-grow flex items-center justify-center p-2 sm:p-6">
+            <div class="w-full max-w-5xl aspect-video bg-black rounded-2xl overflow-hidden border border-slate-800 shadow-2xl relative flex items-center justify-center" id="videoContainer">
+                <!-- Video element or iframe injected dynamically -->
             </div>
-
-            <!-- Video Player Container (16:9 Aspect Ratio) -->
-            <div id="video-wrapper" class="relative w-full aspect-video bg-black flex items-center justify-center">
-                <!-- Native HTML5 Video or Iframe dynamically inserted here -->
-            </div>
-
-            <!-- Movie Info & Download Bar -->
-            <div class="p-4 sm:p-6 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div class="space-y-1">
-                        <div class="flex items-center gap-2 text-xs text-gray-400">
-                            <span id="modal-year" class="text-white font-semibold">2026</span>
-                            <span>•</span>
-                            <span id="modal-category">Action</span>
-                            <span>•</span>
-                            <span id="modal-duration">2h 15m</span>
-                        </div>
-                        <p id="modal-desc" class="text-sm text-gray-300 leading-relaxed">
-                            Movie description goes here.
-                        </p>
-                    </div>
-
-                    <!-- Primary Action Buttons -->
-                    <div class="flex items-center gap-2.5 shrink-0">
-                        <button 
-                            id="modal-fav-btn"
-                            onclick="toggleCurrentFavorite()"
-                            class="p-3 rounded-xl bg-brand-elevated hover:bg-white/15 border border-white/10 text-white transition-all"
-                            title="Add to Favorites"
-                        >
-                            <i data-lucide="heart" class="w-5 h-5"></i>
-                        </button>
-
-                        <a 
-                            id="modal-download-link"
-                            href="#"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            download
-                            onclick="handleDownloadClick(event)"
-                            class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-3 rounded-xl shadow-lg shadow-emerald-600/20 transition-all active:scale-95"
-                        >
-                            <i data-lucide="download" class="w-5 h-5"></i>
-                            <span>Download Movie</span>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Helpful Tip for Users -->
-                <div class="bg-white/5 rounded-xl p-3 border border-white/5 flex items-start gap-2.5 text-xs text-gray-400">
-                    <i data-lucide="info" class="w-4 h-4 text-brand-red shrink-0 mt-0.5"></i>
-                    <span>
-                        If playback buffers or you want to watch offline, click the green <strong>"Download Movie"</strong> button to save it directly to your device.
-                    </span>
-                </div>
-            </div>
+        </div>
+        <div class="p-4 sm:px-8 bg-slate-950/80 border-t border-slate-800/60 flex items-center justify-between">
+            <p id="playerDesc" class="text-xs sm:text-sm text-slate-400 line-clamp-1">Movie description goes here...</p>
+            <a id="playerDownloadBtn" href="#" target="_blank" class="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shadow-lg shadow-emerald-600/20">
+                <i class="fa-solid fa-download"></i>
+                <span>Download Movie</span>
+            </a>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- ADMIN LOGIN & MANAGEMENT MODAL                                        -->
-    <!-- ===================================================================== -->
-    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-3 sm:p-6 overflow-y-auto">
-        <div class="relative w-full max-w-3xl bg-brand-card rounded-2xl border border-white/10 shadow-2xl overflow-hidden my-auto">
-            
-            <!-- Modal Header -->
-            <div class="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-brand-elevated">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg bg-brand-red/20 text-brand-red flex items-center justify-center">
-                        <i data-lucide="lock" class="w-4 h-4"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-base sm:text-lg text-white">Owner Admin Panel</h3>
-                        <p class="text-[11px] text-gray-400">Only you can add, edit, or remove movies</p>
-                    </div>
-                </div>
-                <button onclick="closeAdminModal()" class="p-2 rounded-full bg-white/10 hover:bg-brand-red text-white transition-colors">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+    <!-- Admin PIN Modal -->
+    <div id="adminPinModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-3xl p-6 shadow-2xl relative">
+            <div class="w-12 h-12 bg-rose-600/10 border border-rose-500/20 text-rose-500 rounded-2xl flex items-center justify-center mb-4 text-xl">
+                <i class="fa-solid fa-shield-halved"></i>
             </div>
+            <h3 class="text-lg font-bold text-white mb-1">Admin Access</h3>
+            <p class="text-slate-400 text-xs mb-5">Enter your PIN code to access the upload dashboard (Default: 1234).</p>
+            <form onsubmit="handleAdminLogin(event)">
+                <input type="password" id="adminPinInput" placeholder="Enter PIN (e.g. 1234)" maxlength="6" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 text-sm focus:outline-none focus:border-rose-500 mb-4 text-center tracking-widest text-lg">
+                <div class="flex space-x-3">
+                    <button type="button" onclick="closeAdminPinModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-xl text-sm font-medium transition">Cancel</button>
+                    <button type="submit" class="flex-1 bg-rose-600 hover:bg-rose-500 text-white py-2.5 rounded-xl text-sm font-semibold transition shadow-lg shadow-rose-600/20">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-            <!-- STEP 1: ADMIN PIN LOGIN SCREEN -->
-            <div id="admin-login-view" class="p-6 sm:p-10 max-w-md mx-auto text-center space-y-5">
-                <div class="w-16 h-16 rounded-2xl bg-brand-red/15 text-brand-red flex items-center justify-center mx-auto border border-brand-red/30">
-                    <i data-lucide="shield-alert" class="w-8 h-8"></i>
+    <!-- Admin Dashboard Modal -->
+    <div id="adminDashboardModal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden flex flex-col">
+        <div class="flex items-center justify-between p-4 sm:px-8 border-b border-slate-800/60 bg-slate-950">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-xl bg-rose-600/10 text-rose-500 flex items-center justify-center border border-rose-500/20">
+                    <i class="fa-solid fa-gauge-high"></i>
                 </div>
                 <div>
-                    <h4 class="text-xl font-bold text-white">Admin PIN Verification</h4>
-                    <p class="text-xs sm:text-sm text-gray-400 mt-1">
-                        Enter your secret PIN to manage your movie catalog.
-                    </p>
+                    <h3 class="text-base font-bold text-white">Admin Dashboard</h3>
+                    <span class="text-xs text-slate-400">Publish & Manage Movies</span>
                 </div>
-
-                <div class="space-y-3">
-                    <input 
-                        type="password" 
-                        id="admin-pin-input" 
-                        maxlength="8"
-                        placeholder="Enter PIN (Default: 1234)"
-                        onkeydown="if(event.key==='Enter') verifyAdminPin()"
-                        class="w-full text-center text-xl tracking-[0.4em] font-bold bg-brand-elevated text-white rounded-xl px-4 py-3.5 border border-white/15 focus:border-brand-red focus:outline-none"
-                    >
-                    <p class="text-[11px] text-amber-400/90 bg-amber-500/10 border border-amber-500/20 rounded-lg py-1.5 px-3">
-                        Default PIN: <strong>1234</strong> (You can change it anytime in Settings)
-                    </p>
-                </div>
-
-                <button 
-                    onclick="verifyAdminPin()" 
-                    class="w-full bg-brand-red hover:bg-red-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-red-600/25 transition-all"
-                >
-                    Unlock Admin Dashboard
+            </div>
+            <div class="flex items-center space-x-3">
+                <button onclick="closeAdminDashboard()" class="w-10 h-10 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center border border-slate-800 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-
-            <!-- STEP 2: ADMIN DASHBOARD (LOGGED IN) -->
-            <div id="admin-dashboard-view" class="hidden max-h-[82vh] overflow-y-auto">
-                
-                <!-- Admin Tabs -->
-                <div class="flex border-b border-white/10 bg-brand-dark/50 px-4 pt-2 gap-2 overflow-x-auto">
-                    <button onclick="switchAdminTab('upload')" id="tab-btn-upload" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-brand-red text-white whitespace-nowrap">
-                        + Add New Movie
+        </div>
+        <div class="flex-grow overflow-y-auto p-4 sm:p-8 max-w-3xl w-full mx-auto">
+            <!-- Upload Form -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 mb-8 shadow-xl">
+                <h4 class="text-lg font-bold text-white mb-4 flex items-center space-x-2">
+                    <i class="fa-solid fa-cloud-arrow-up text-rose-500"></i>
+                    <span>Upload New Movie</span>
+                </h4>
+                <form id="uploadForm" onsubmit="handleUploadMovie(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Movie Title</label>
+                        <input type="text" id="movieTitle" placeholder="e.g. Action Master 2026" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 text-sm focus:outline-none focus:border-rose-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Poster Image URL</label>
+                        <input type="url" id="moviePoster" placeholder="https://example.com/poster.jpg" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 text-sm focus:outline-none focus:border-rose-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Video Stream / Download URL (Google Drive Share Link)</label>
+                        <input type="url" id="movieUrl" placeholder="https://drive.google.com/file/d/.../view" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 text-sm focus:outline-none focus:border-rose-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Description</label>
+                        <textarea id="movieDesc" rows="3" placeholder="Short description of the movie..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 text-sm focus:outline-none focus:border-rose-500"></textarea>
+                    </div>
+                    <button type="submit" id="publishBtn" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-semibold py-3 rounded-xl text-sm transition shadow-lg shadow-rose-600/20 flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Publish Movie</span>
                     </button>
-                    <button onclick="switchAdminTab('manage')" id="tab-btn-manage" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">
-                        Manage Movies
-                    </button>
-                    <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap">
-                        Hosting Guide & Settings
-                    </button>
+                </form>
+            </div>
+
+            <!-- Manage Published Movies -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
+                <h4 class="text-lg font-bold text-white mb-4 flex items-center space-x-2">
+                    <i class="fa-solid fa-list-check text-rose-500"></i>
+                    <span>Manage Published Movies</span>
+                </h4>
+                <div id="adminMovieList" class="space-y-3">
+                    <!-- Dynamic movie management list -->
                 </div>
-
-                <!-- TAB 1: ADD / EDIT MOVIE FORM -->
-                <div id="admin-tab-upload" class="p-5 sm:p-6">
-                    <form id="movie-form" onsubmit="saveMovie(event)" class="space-y-4">
-                        <input type="hidden" id="edit-movie-id" value="">
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <!-- Movie Title -->
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Movie Title *</label>
-                                <input type="text" id="f-title" required placeholder="e.g., Interstellar / Inception" class="w-full bg-brand-elevated text-sm text-white rounded-xl px-3.5 py-2.5 border border-white/10 focus:border-brand-red focus:outline-none">
-                            </div>
-
-                            <!-- Category -->
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Genre / Category</label>
-                                <select id="f-category" class="w-full bg-brand-elevated text-sm text-white rounded-xl px-3.5 py-2.5 border border-white/10 focus:border-brand-red focus:outline-none">
-                                    <option value="Action">Action</option>
-                                    <option value="Drama">Drama</option>
-                                    <option value="Comedy">Comedy</option>
-                                    <option value="Thriller">Thriller</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-3 gap-3">
-                            <!-- Year -->
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Release Year</label>
-                                <input type="text" id="f-year" value="2026" placeholder="2026" class="w-full bg-brand-elevated text-sm text-white rounded-xl px-3.5 py-2.5 border border-white/10 focus:border-brand-red focus:outline-none">
-                            </div>
-                            <!-- Quality -->
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Video Quality</label>
-                                <select id="f-quality" class="w-full bg-brand-elevated text-sm text-white rounded-xl px-3.5 py-2.5 border border-white/10 focus:border-brand-red focus:outline-none">
-                                    <option value="1080p HD">1080p HD</option>
-                                    <option value="4K Ultra HD">4K Ultra HD</option>
-                                    <option value="720p HD">720p HD</option>
-                                    <option value="HDRip">HDRip</option>
-                                </select>
-                            </div>
-                            <!-- Duration -->
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Duration</label>
-                                <input type="text" id="f-duration" value="2h 15m" placeholder="2h 15m" class="w-full bg-brand-elevated text-sm text-white rounded-xl px-3.5 py-2.5 border border-white/10 focus:border-brand-red focus:outline-none">
-                            </div>
-                        </div>
-
-                        <!-- Video Stream URL -->
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-300 mb-1.5">
-                                Video Stream URL (Direct MP4 / Google Drive / YouTube) *
-                            </label>
-                            <input type="url" id="f-video-url" required placeholder="https://drive.google.com/file/d/... or direct .mp4 URL" class="w-full bg-brand-elevated text-sm text-white rounded-xl px-3.5 py-2.5 border border-white/10 focus:border-brand-red focus:outline-none">
-                            <p class="text-[11px] text-gray-400 mt-1">
-                                Tip: Paste any Google Drive share link and it will automatically convert for both streaming and direct download.
-                            </p>
-                        </div>
-
-                        <!-- Direct Download URL (Optional) -->
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-300 mb-1.5">
-                                Custom Direct Download URL (Optional)
-                            </label>
-                            <input type="url" id="f-download-url" placeholder="Leave blank to automatically use the Video Stream URL above" class="w-full bg-brand-elevated text-sm text-white rounded-xl px-3.5 py-2.5 border border-white/10 focus:border-brand-red focus:outline-none">
-                        </div>
-
-                        <!-- Poster Image URL -->
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-300 mb-1.5">Poster Image URL</label>
-                            <input type="url" id="f-poster-url" placeholder="https://... (Leave blank for a sleek default cover)" class="w-full bg-brand-elevated text-sm text-white rounded-xl px-3.5 py-2.5 border border-white/10 focus:border-brand-red focus:outline-none">
-                        </div>
-
-                        <!-- Description -->
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-300 mb-1.5">Synopsis / Description</label>
-                            <textarea id="f-desc" rows="2" placeholder="Enter a short summary of the movie..." class="w-full bg-brand-elevated text-sm text-white rounded-xl px-3.5 py-2.5 border border-white/10 focus:border-brand-red focus:outline-none"></textarea>
-                        </div>
-
-                        <!-- Featured Checkbox -->
-                        <label class="flex items-center gap-2.5 cursor-pointer select-none bg-white/5 p-3 rounded-xl border border-white/10">
-                            <input type="checkbox" id="f-featured" class="w-4 h-4 accent-brand-red rounded">
-                            <span class="text-xs sm:text-sm font-medium text-white">Set as Featured Hero Banner on Home Screen</span>
-                        </label>
-
-                        <!-- Submit & Reset Buttons -->
-                        <div class="flex items-center gap-3 pt-2">
-                            <button type="submit" id="save-movie-btn" class="flex-1 bg-brand-red hover:bg-red-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-red-600/25 transition-all">
-                                Publish Movie
-                            </button>
-                            <button type="button" onclick="resetMovieForm()" class="px-4 py-3 rounded-xl bg-brand-elevated hover:bg-white/15 text-sm font-medium text-gray-300">
-                                Clear
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- TAB 2: MANAGE EXISTING MOVIES -->
-                <div id="admin-tab-manage" class="hidden p-5 sm:p-6 space-y-3">
-                    <div class="flex items-center justify-between mb-2">
-                        <h4 class="text-sm font-bold text-white">Published Movies</h4>
-                        <button onclick="logoutAdmin()" class="text-xs text-red-400 hover:underline flex items-center gap-1">
-                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Logout
-                        </button>
-                    </div>
-                    <div id="admin-movie-list" class="space-y-2.5">
-                        <!-- Admin movie items injected here -->
-                    </div>
-                </div>
-
-                <!-- TAB 3: GUIDE & SECURITY SETTINGS -->
-                <div id="admin-tab-settings" class="hidden p-5 sm:p-6 space-y-6">
-                    <!-- How to host movie guide -->
-                    <div class="bg-brand-elevated rounded-xl p-4 border border-white/10 space-y-2.5">
-                        <h4 class="font-bold text-sm text-white flex items-center gap-2">
-                            <i data-lucide="help-circle" class="w-4 h-4 text-brand-red"></i>
-                            <span>How to Host & Share Your Movie File</span>
-                        </h4>
-                        <ol class="list-decimal list-inside text-xs text-gray-300 space-y-1.5 leading-relaxed">
-                            <li>Upload your movie file (.mp4 / .mkv) from your phone or PC to <strong>Google Drive</strong>.</li>
-                            <li>Tap <strong>Share</strong> on the uploaded file and change General Access to <strong>"Anyone with the link"</strong>.</li>
-                            <li>Tap <strong>Copy Link</strong> and paste it into the <strong>Video Stream URL</strong> field in the Add Movie tab.</li>
-                            <li>Your movie immediately appears live on this OTT site for everyone with the link to stream and download!</li>
-                        </ol>
-                    </div>
-
-                    <!-- Change Admin PIN -->
-                    <div class="bg-brand-elevated rounded-xl p-4 border border-white/10 space-y-3">
-                        <h4 class="font-bold text-sm text-white">Change Admin PIN</h4>
-                        <div class="flex gap-2">
-                            <input type="text" id="new-pin-input" maxlength="8" placeholder="New PIN (e.g., 5678)" class="flex-1 bg-brand-dark text-sm text-white rounded-xl px-3.5 py-2.5 border border-white/10 focus:border-brand-red focus:outline-none">
-                            <button onclick="changeAdminPin()" class="bg-brand-red hover:bg-red-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl">
-                                Update PIN
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Export / Import Backup -->
-                    <div class="bg-brand-elevated rounded-xl p-4 border border-white/10 space-y-3">
-                        <h4 class="font-bold text-sm text-white">Catalog Backup (Export / Import)</h4>
-                        <p class="text-xs text-gray-400">Save your entire movie catalog as a JSON file or restore it anytime.</p>
-                        <div class="flex flex-wrap gap-2">
-                            <button onclick="exportCatalogJSON()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white flex items-center gap-1.5">
-                                <i data-lucide="download" class="w-4 h-4"></i> Export Backup
-                            </button>
-                            <label class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer">
-                                <i data-lucide="upload" class="w-4 h-4"></i> Import Backup
-                                <input type="file" accept=".json" onchange="importCatalogJSON(event)" class="hidden">
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
             </div>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- USER GUIDE MODAL (FOR MOBILE USERS)                                   -->
-    <!-- ===================================================================== -->
-    <div id="help-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-4">
-        <div class="w-full max-w-md bg-brand-card rounded-2xl border border-white/10 p-5 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="font-bold text-base text-white">Install as Mobile App</h3>
-                <button onclick="document.getElementById('help-modal').classList.add('hidden'); document.getElementById('help-modal').classList.remove('flex')" class="p-1.5 rounded-full bg-white/10 text-white">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <div class="text-xs text-gray-300 space-y-2.5 leading-relaxed">
-                <p>1. Open this website in <strong>Chrome</strong> (Android) or <strong>Safari</strong> (iPhone).</p>
-                <p>2. Tap the browser menu icon <strong>(⋮)</strong> or the <strong>Share</strong> button.</p>
-                <p>3. Select <strong>"Add to Home screen"</strong> or <strong>"Install App"</strong>.</p>
-                <p>4. CineVault will appear on your home screen just like a native OTT streaming app!</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Firebase SDKs & App Logic -->
+    <!-- Firebase SDKs -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        // =====================================================================
-        // APPLICATION STATE (Starts completely empty - ZERO sample movies)
-        // =====================================================================
+        // ==========================================
+        // YOUR FIREBASE CONFIGURATION
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCHzDDLBe8X49ySm5Uae_BxIsGDuuFbGDY",
+            authDomain: "zszs-eaaa8.firebaseapp.com",
+            projectId: "zszs-eaaa8",
+            storageBucket: "zszs-eaaa8.firebasestorage.app",
+            messagingSenderId: "855125227129",
+            appId: "1:855125227129:web:dafa5ec844f61eee29c6a8"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
         let movies = [];
-        let favorites = new Set();
-        let currentCategory = 'All';
-        let searchQuery = '';
-        let activeMovie = null;
-        let isAdminAuthenticated = false;
-        let adminPin = '1234';
 
-        // Firebase References
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let isCloudConnected = false;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'personal-ott-vault';
-
-        // =====================================================================
-        // URL CONVERTER (Supports MP4, Google Drive, YouTube automatically)
-        // =====================================================================
-        function parseMediaUrls(rawVideoUrl, rawDownloadUrl) {
-            let streamType = 'video'; // 'video' | 'iframe'
-            let streamSrc = rawVideoUrl.trim();
-            let downloadSrc = (rawDownloadUrl && rawDownloadUrl.trim()) ? rawDownloadUrl.trim() : streamSrc;
-
-            // Check Google Drive Link
-            const driveMatch = streamSrc.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) || 
-                               streamSrc.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
-            if (driveMatch && driveMatch[1]) {
-                const fileId = driveMatch[1];
-                streamType = 'iframe';
-                streamSrc = `https://drive.google.com/file/d/${fileId}/preview`;
-                if (!rawDownloadUrl || !rawDownloadUrl.trim()) {
-                    downloadSrc = `https://drive.google.com/uc?export=download&id=${fileId}`;
-                }
-            }
-
-            // Check YouTube Link
-            const ytMatch = streamSrc.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
-            if (ytMatch && ytMatch[1]) {
-                streamType = 'iframe';
-                streamSrc = `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`;
-            }
-
-            return { streamType, streamSrc, downloadSrc };
-        }
-
-        // =====================================================================
-        // FIREBASE INITIALIZATION & REAL-TIME SYNC
-        // =====================================================================
-        async function initCloudSync() {
-            try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    updateSyncUI(false, 'Local Mode');
-                    renderApp();
-                    return;
-                }
-
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                // Authenticate First (Rule 3)
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                onAuthStateChanged(auth, async (user) => {
-                    if (!user) return;
-                    currentUser = user;
-                    isCloudConnected = true;
-                    updateSyncUI(true, 'Cloud Live');
-
-                    // Fetch Admin PIN config from public settings if set
-                    try {
-                        const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'ott_settings', 'config');
-                        const snap = await getDoc(settingsRef);
-                        if (snap.exists() && snap.data().adminPin) {
-                            adminPin = snap.data().adminPin;
-                        }
-                    } catch (e) {
-                        console.warn('Settings fetch skipped:', e);
-                    }
-
-                    // Listen to Public Movies Collection (Rule 1 & Rule 2: No complex queries)
-                    const moviesCol = collection(db, 'artifacts', appId, 'public', 'data', 'ott_movies');
-                    onSnapshot(moviesCol, (snapshot) => {
-                        const cloudMovies = [];
-                        snapshot.forEach((docSnap) => {
-                            cloudMovies.push({ id: docSnap.id, ...docSnap.data() });
-                        });
-                        // Sort in JS memory (newest first)
-                        cloudMovies.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                        movies = cloudMovies;
-
-                        renderApp();
-                        if (isAdminAuthenticated) renderAdminMovieList();
-                    }, (error) => {
-                        console.error('Firestore listener error:', error);
-                        updateSyncUI(false, 'Offline');
-                    });
+        // Fetch Movies in Real-Time
+        function initRealtimeSync() {
+            const q = query(collection(db, "movies"));
+            onSnapshot(q, (snapshot) => {
+                movies = [];
+                snapshot.forEach((docSnap) => {
+                    movies.push({ id: docSnap.id, ...docSnap.data() });
                 });
-            } catch (err) {
-                console.warn('Running in standalone mode:', err);
-                updateSyncUI(false, 'Standalone');
-                renderApp();
-            }
+                renderMovies();
+                renderAdminMovieList();
+            }, (error) => {
+                console.error("Error fetching movies: ", error);
+            });
         }
 
-        function updateSyncUI(online, label) {
-            const indicator = document.getElementById('sync-status');
-            const lbl = document.getElementById('sync-label');
-            if (!indicator || !lbl) return;
-            indicator.classList.remove('hidden');
-            indicator.classList.add('flex');
-            lbl.textContent = label;
-            const dot = indicator.querySelector('span');
-            if (dot) {
-                dot.className = online 
-                    ? 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse' 
-                    : 'w-2 h-2 rounded-full bg-amber-400';
-            }
-        }
+        // Render Public Movie Grid
+        function renderMovies() {
+            const grid = document.getElementById('movieGrid');
+            const emptyState = document.getElementById('emptyState');
+            const countBadge = document.getElementById('movieCount');
 
-        // =====================================================================
-        // RENDERING UI (HERO + CATALOG GRID + ZERO-MOVIES EMPTY STATE)
-        // =====================================================================
-        function renderApp() {
-            const heroSection = document.getElementById('hero-section');
-            const zeroHero = document.getElementById('zero-movies-hero');
-            const catalogSection = document.getElementById('catalog-section');
+            countBadge.innerText = `${movies.length} movie${movies.length === 1 ? '' : 's'}`;
 
             if (movies.length === 0) {
-                heroSection.classList.add('hidden');
-                heroSection.classList.remove('flex');
-                catalogSection.classList.add('hidden');
-                zeroHero.classList.remove('hidden');
-                zeroHero.classList.add('flex');
-                lucide.createIcons();
-                return;
-            }
-
-            zeroHero.classList.add('hidden');
-            zeroHero.classList.remove('flex');
-            heroSection.classList.remove('hidden');
-            heroSection.classList.add('flex');
-            catalogSection.classList.remove('hidden');
-
-            renderHero();
-            renderGrid();
-            lucide.createIcons();
-        }
-
-        function renderHero() {
-            if (movies.length === 0) return;
-            const featuredMovie = movies.find(m => m.featured) || movies[0];
-
-            document.getElementById('hero-backdrop').src = featuredMovie.posterUrl || 'https://placehold.co/1600x900/141418/E50914?text=CineVault';
-            document.getElementById('hero-title').textContent = featuredMovie.title;
-            document.getElementById('hero-desc').textContent = featuredMovie.description || 'Exclusively uploaded for you. Stream now or download for offline viewing.';
-            document.getElementById('hero-quality').textContent = featuredMovie.quality || '1080p HD';
-            document.getElementById('hero-year').textContent = featuredMovie.year || '2026';
-            document.getElementById('hero-category').textContent = featuredMovie.category || 'Exclusive';
-
-            const watchBtn = document.getElementById('hero-watch-btn');
-            const dlBtn = document.getElementById('hero-download-btn');
-
-            watchBtn.onclick = () => openPlayerModal(featuredMovie.id);
-            dlBtn.onclick = () => {
-                const { downloadSrc } = parseMediaUrls(featuredMovie.videoUrl, featuredMovie.downloadUrl);
-                triggerDirectDownload(downloadSrc, featuredMovie.title);
-            };
-        }
-
-        function renderGrid() {
-            const grid = document.getElementById('movies-grid');
-            const emptyState = document.getElementById('empty-state');
-            const countBadge = document.getElementById('movie-count-badge');
-
-            const filtered = movies.filter(m => {
-                const matchesSearch = m.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                                      (m.description && m.description.toLowerCase().includes(searchQuery.toLowerCase()));
-                if (!matchesSearch) return false;
-
-                if (currentCategory === 'All') return true;
-                if (currentCategory === 'Favorites') return favorites.has(m.id);
-                return m.category === currentCategory;
-            });
-
-            countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'Movie' : 'Movies'}`;
-
-            if (filtered.length === 0) {
                 grid.innerHTML = '';
                 emptyState.classList.remove('hidden');
-                emptyState.classList.add('flex');
                 return;
             }
 
             emptyState.classList.add('hidden');
-            emptyState.classList.remove('flex');
-
-            grid.innerHTML = filtered.map(movie => {
-                const isFav = favorites.has(movie.id);
-                const poster = movie.posterUrl || `https://placehold.co/600x900/141418/E50914?text=${encodeURIComponent(movie.title)}`;
-                
-                return `
-                    <div onclick="openPlayerModal('${movie.id}')" class="movie-card group relative bg-brand-card rounded-2xl overflow-hidden border border-white/10 hover:border-brand-red/60 shadow-lg cursor-pointer transition-all duration-300 flex flex-col">
-                        <!-- Poster Wrapper -->
-                        <div class="relative aspect-[2/3] w-full overflow-hidden bg-brand-elevated">
-                            <img 
-                                src="${poster}" 
-                                alt="${movie.title}" 
-                                loading="lazy"
-                                onerror="this.src='https://placehold.co/600x900/141418/E50914?text=Exclusive+Movie'"
-                                class="movie-poster w-full h-full object-cover transition-transform duration-500"
-                            >
-                            
-                            <!-- Top Badges -->
-                            <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
-                                <span class="bg-black/75 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-md border border-white/15">
-                                    ${movie.quality || 'HD'}
-                                </span>
-                                ${isFav ? `<span class="w-6 h-6 rounded-full bg-brand-red text-white flex items-center justify-center shadow"><i data-lucide="heart" class="w-3.5 h-3.5 fill-current"></i></span>` : ''}
-                            </div>
-
-                            <!-- Hover Play Overlay -->
-                            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center p-4">
-                                <div class="w-12 h-12 rounded-full bg-brand-red text-white flex items-center justify-center shadow-xl shadow-red-600/40 transform scale-90 group-hover:scale-100 transition-transform">
-                                    <i data-lucide="play" class="w-6 h-6 fill-current ml-0.5"></i>
-                                </div>
-                                <span class="text-xs font-bold text-white mt-2">Watch Online</span>
+            grid.innerHTML = movies.map(movie => `
+                <div class="group bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden shadow-lg flex flex-col transition hover:border-slate-700 hover:shadow-rose-600/10">
+                    <div class="aspect-[2/3] bg-slate-950 relative overflow-hidden cursor-pointer" onclick="openPlayer('${movie.id}')">
+                        <img src="${escapeHtml(movie.poster)}" alt="${escapeHtml(movie.title)}" class="w-full h-full object-cover transition duration-300 group-hover:scale-105" onerror="this.src='https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=500&auto=format&fit=crop'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent opacity-60"></div>
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition bg-black/40 backdrop-blur-[2px]">
+                            <div class="w-12 h-12 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-lg shadow-rose-600/40 transform scale-90 group-hover:scale-100 transition">
+                                <i class="fa-solid fa-play ml-0.5"></i>
                             </div>
                         </div>
-
-                        <!-- Card Footer Info & One-Click Download -->
-                        <div class="p-3 flex-1 flex flex-col justify-between bg-brand-card gap-2.5">
-                            <div>
-                                <h3 class="font-bold text-sm text-white line-clamp-1 group-hover:text-brand-red transition-colors">
-                                    ${movie.title}
-                                </h3>
-                                <p class="text-[11px] text-gray-400 mt-0.5">
-                                    ${movie.year || '2026'} • ${movie.category || 'Movie'}
-                                </p>
-                            </div>
-                            <button 
-                                onclick="event.stopPropagation(); downloadMovieById('${movie.id}')"
-                                class="w-full flex items-center justify-center gap-1.5 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 text-xs font-semibold py-2 rounded-xl transition-all"
-                            >
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                <span>Download</span>
+                    </div>
+                    <div class="p-3.5 flex flex-col flex-grow justify-between">
+                        <div>
+                            <h3 class="font-bold text-white text-sm truncate mb-1" title="${escapeHtml(movie.title)}">${escapeHtml(movie.title)}</h3>
+                            <p class="text-xs text-slate-400 line-clamp-2 mb-3">${escapeHtml(movie.desc || 'No description provided.')}</p>
+                        </div>
+                        <div class="flex items-center space-x-2 pt-2 border-t border-slate-800/60">
+                            <button onclick="openPlayer('${movie.id}')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center space-x-1.5">
+                                <i class="fa-solid fa-play text-[10px]"></i>
+                                <span>Watch</span>
                             </button>
+                            <a href="${formatDriveLink(movie.url)}" target="_blank" class="bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 border border-emerald-500/20 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center" title="Download Movie">
+                                <i class="fa-solid fa-download"></i>
+                            </a>
                         </div>
-                    </div>
-                `;
-            }).join('');
-
-            lucide.createIcons();
-        }
-
-        // =====================================================================
-        // FILTERS & SEARCH
-        // =====================================================================
-        window.setCategory = function(cat) {
-            currentCategory = cat;
-            document.querySelectorAll('.cat-pill').forEach(btn => {
-                if (btn.dataset.cat === cat) {
-                    btn.className = 'cat-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap bg-brand-red text-white transition-all flex items-center gap-1.5';
-                } else {
-                    btn.className = 'cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap bg-brand-elevated text-gray-300 hover:bg-white/15 transition-all flex items-center gap-1.5';
-                }
-            });
-            renderGrid();
-        };
-
-        window.handleSearch = function(val) {
-            searchQuery = val;
-            renderGrid();
-        };
-
-        window.resetFilters = function() {
-            searchQuery = '';
-            const searchInput = document.getElementById('search-input');
-            if (searchInput) searchInput.value = '';
-            setCategory('All');
-        };
-
-        // =====================================================================
-        // PLAYER & DOWNLOAD MODAL
-        // =====================================================================
-        window.openPlayerModal = function(movieId) {
-            const movie = movies.find(m => m.id === movieId);
-            if (!movie) return;
-            activeMovie = movie;
-
-            document.getElementById('modal-title').textContent = movie.title;
-            document.getElementById('modal-badge').textContent = movie.quality || '1080p HD';
-            document.getElementById('modal-year').textContent = movie.year || '2026';
-            document.getElementById('modal-category').textContent = movie.category || 'Action';
-            document.getElementById('modal-duration').textContent = movie.duration || '2h 00m';
-            document.getElementById('modal-desc').textContent = movie.description || 'Exclusively available on CineVault.';
-
-            // Update Favorite Button State
-            updateModalFavIcon();
-
-            // Setup Video Stream & Download URLs
-            const { streamType, streamSrc, downloadSrc } = parseMediaUrls(movie.videoUrl, movie.downloadUrl);
-            const videoWrapper = document.getElementById('video-wrapper');
-
-            if (streamType === 'iframe') {
-                videoWrapper.innerHTML = `
-                    <iframe 
-                        src="${streamSrc}" 
-                        class="w-full h-full border-0" 
-                        allow="autoplay; fullscreen; picture-in-picture" 
-                        allowfullscreen
-                    ></iframe>
-                `;
-            } else {
-                videoWrapper.innerHTML = `
-                    <video 
-                        id="html5-player"
-                        src="${streamSrc}" 
-                        poster="${movie.posterUrl || ''}"
-                        controls 
-                        autoplay 
-                        playsinline
-                        class="w-full h-full max-h-[65vh] bg-black"
-                    >
-                        Your browser does not support embedded video playback. Please use the Download button below.
-                    </video>
-                `;
-            }
-
-            const dlLink = document.getElementById('modal-download-link');
-            dlLink.href = downloadSrc;
-            dlLink.setAttribute('download', `${movie.title.replace(/[^a-z0-9]/gi, '_')}.mp4`);
-
-            const modal = document.getElementById('player-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        };
-
-        window.closePlayerModal = function() {
-            const modal = document.getElementById('player-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            // Stop video playback completely
-            document.getElementById('video-wrapper').innerHTML = '';
-            activeMovie = null;
-        };
-
-        window.handleDownloadClick = function(e) {
-            if (!activeMovie) return;
-            showToast(`Starting download for "${activeMovie.title}"...`, 'success');
-        };
-
-        window.downloadMovieById = function(movieId) {
-            const movie = movies.find(m => m.id === movieId);
-            if (!movie) return;
-            const { downloadSrc } = parseMediaUrls(movie.videoUrl, movie.downloadUrl);
-            triggerDirectDownload(downloadSrc, movie.title);
-        };
-
-        function triggerDirectDownload(url, title) {
-            showToast(`Downloading "${title}"...`, 'success');
-            const a = document.createElement('a');
-            a.href = url;
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            a.download = `${title.replace(/[^a-z0-9]/gi, '_')}.mp4`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-        }
-
-        window.toggleCurrentFavorite = function() {
-            if (!activeMovie) return;
-            if (favorites.has(activeMovie.id)) {
-                favorites.delete(activeMovie.id);
-                showToast('Removed from Favorites', 'info');
-            } else {
-                favorites.add(activeMovie.id);
-                showToast('Added to Favorites', 'success');
-            }
-            updateModalFavIcon();
-            renderGrid();
-        };
-
-        function updateModalFavIcon() {
-            const btn = document.getElementById('modal-fav-btn');
-            if (!activeMovie || !btn) return;
-            const isFav = favorites.has(activeMovie.id);
-            btn.innerHTML = `<i data-lucide="heart" class="w-5 h-5 ${isFav ? 'text-brand-red fill-current' : ''}"></i>`;
-            lucide.createIcons();
-        }
-
-        // =====================================================================
-        // ADMIN PANEL & SECURITY LOGIC
-        // =====================================================================
-        window.openAdminModal = function() {
-            const modal = document.getElementById('admin-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
-            if (isAdminAuthenticated) {
-                document.getElementById('admin-login-view').classList.add('hidden');
-                document.getElementById('admin-dashboard-view').classList.remove('hidden');
-                renderAdminMovieList();
-            } else {
-                document.getElementById('admin-login-view').classList.remove('hidden');
-                document.getElementById('admin-dashboard-view').classList.add('hidden');
-                setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
-            }
-            lucide.createIcons();
-        };
-
-        window.closeAdminModal = function() {
-            const modal = document.getElementById('admin-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        };
-
-        window.verifyAdminPin = function() {
-            const entered = document.getElementById('admin-pin-input').value.trim();
-            if (entered === adminPin) {
-                isAdminAuthenticated = true;
-                document.getElementById('admin-pin-input').value = '';
-                document.getElementById('admin-login-view').classList.add('hidden');
-                document.getElementById('admin-dashboard-view').classList.remove('hidden');
-                document.getElementById('admin-btn-text').textContent = 'Admin ✓';
-                renderAdminMovieList();
-                showToast('Admin unlocked! You can now add or manage movies.', 'success');
-            } else {
-                showToast('Incorrect PIN! Please try again.', 'error');
-            }
-        };
-
-        window.logoutAdmin = function() {
-            isAdminAuthenticated = false;
-            document.getElementById('admin-btn-text').textContent = 'Admin';
-            closeAdminModal();
-            showToast('Logged out of Admin panel', 'info');
-        };
-
-        window.switchAdminTab = function(tabName) {
-            ['upload', 'manage', 'settings'].forEach(t => {
-                const view = document.getElementById(`admin-tab-${t}`);
-                const btn = document.getElementById(`tab-btn-${t}`);
-                if (t === tabName) {
-                    view.classList.remove('hidden');
-                    btn.className = 'admin-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-brand-red text-white whitespace-nowrap';
-                } else {
-                    view.classList.add('hidden');
-                    btn.className = 'admin-tab px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-white whitespace-nowrap';
-                }
-            });
-            if (tabName === 'manage') renderAdminMovieList();
-        };
-
-        window.saveMovie = async function(e) {
-            e.preventDefault();
-            if (!isAdminAuthenticated) return;
-
-            const editId = document.getElementById('edit-movie-id').value;
-            const movieId = editId || `movie_${Date.now()}`;
-            const isFeatured = document.getElementById('f-featured').checked;
-
-            const newMovie = {
-                id: movieId,
-                title: document.getElementById('f-title').value.trim(),
-                category: document.getElementById('f-category').value,
-                year: document.getElementById('f-year').value.trim() || '2026',
-                quality: document.getElementById('f-quality').value,
-                duration: document.getElementById('f-duration').value.trim() || '2h 00m',
-                videoUrl: document.getElementById('f-video-url').value.trim(),
-                downloadUrl: document.getElementById('f-download-url').value.trim(),
-                posterUrl: document.getElementById('f-poster-url').value.trim() || 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=800&q=80',
-                description: document.getElementById('f-desc').value.trim(),
-                featured: isFeatured,
-                createdAt: Date.now()
-            };
-
-            // If marked as featured, unmark others
-            if (isFeatured) {
-                movies.forEach(m => {
-                    if (m.id !== movieId) m.featured = false;
-                });
-            }
-
-            // Update local state immediately
-            const existingIdx = movies.findIndex(m => m.id === movieId);
-            if (existingIdx > -1) {
-                movies[existingIdx] = newMovie;
-            } else {
-                movies.unshift(newMovie);
-            }
-
-            // Save to Cloud Firestore if connected
-            if (db && currentUser) {
-                try {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'ott_movies', movieId);
-                    await setDoc(docRef, newMovie);
-                } catch (err) {
-                    console.error('Cloud save error:', err);
-                }
-            }
-
-            resetMovieForm();
-            renderApp();
-            renderAdminMovieList();
-            showToast(editId ? 'Movie details updated!' : 'New movie published live!', 'success');
-        };
-
-        window.resetMovieForm = function() {
-            document.getElementById('movie-form').reset();
-            document.getElementById('edit-movie-id').value = '';
-            document.getElementById('save-movie-btn').textContent = 'Publish Movie';
-        };
-
-        window.editMovieItem = function(id) {
-            const m = movies.find(item => item.id === id);
-            if (!m) return;
-
-            document.getElementById('edit-movie-id').value = m.id;
-            document.getElementById('f-title').value = m.title;
-            document.getElementById('f-category').value = m.category || 'Action';
-            document.getElementById('f-year').value = m.year || '2026';
-            document.getElementById('f-quality').value = m.quality || '1080p HD';
-            document.getElementById('f-duration').value = m.duration || '2h 00m';
-            document.getElementById('f-video-url').value = m.videoUrl;
-            document.getElementById('f-download-url').value = m.downloadUrl || '';
-            document.getElementById('f-poster-url').value = m.posterUrl || '';
-            document.getElementById('f-desc').value = m.description || '';
-            document.getElementById('f-featured').checked = !!m.featured;
-
-            document.getElementById('save-movie-btn').textContent = 'Update Movie';
-            switchAdminTab('upload');
-        };
-
-        window.deleteMovieItem = async function(id) {
-            if (!isAdminAuthenticated) return;
-            movies = movies.filter(m => m.id !== id);
-
-            if (db && currentUser) {
-                try {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ott_movies', id));
-                } catch (err) {
-                    console.error('Delete error:', err);
-                }
-            }
-
-            renderApp();
-            renderAdminMovieList();
-            showToast('Movie removed from catalog', 'info');
-        };
-
-        function renderAdminMovieList() {
-            const container = document.getElementById('admin-movie-list');
-            if (!container) return;
-
-            if (movies.length === 0) {
-                container.innerHTML = `<p class="text-xs text-gray-400 text-center py-6">No movies published yet.</p>`;
-                return;
-            }
-
-            container.innerHTML = movies.map(m => `
-                <div class="flex items-center justify-between gap-3 bg-brand-elevated p-3 rounded-xl border border-white/10">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <img src="${m.posterUrl}" onerror="this.src='https://placehold.co/100x150/141418/E50914?text=Movie'" class="w-10 h-14 object-cover rounded-lg shrink-0">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-1.5">
-                                <h5 class="font-bold text-sm text-white truncate">${m.title}</h5>
-                                ${m.featured ? '<span class="text-[10px] bg-brand-red text-white px-1.5 py-0.5 rounded">Hero</span>' : ''}
-                            </div>
-                            <p class="text-[11px] text-gray-400 truncate">${m.year} • ${m.category} • ${m.quality}</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="editMovieItem('${m.id}')" class="p-2 rounded-lg bg-white/10 hover:bg-blue-600 text-white transition-colors" title="Edit">
-                            <i data-lucide="edit-2" class="w-4 h-4"></i>
-                        </button>
-                        <button onclick="deleteMovieItem('${m.id}')" class="p-2 rounded-lg bg-white/10 hover:bg-red-600 text-white transition-colors" title="Delete">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
                     </div>
                 </div>
             `).join('');
-
-            lucide.createIcons();
         }
 
-        window.changeAdminPin = async function() {
-            const newPin = document.getElementById('new-pin-input').value.trim();
-            if (newPin.length < 4) {
-                showToast('Please enter at least a 4-digit PIN', 'error');
+        // Render Admin Movie Management List
+        function renderAdminMovieList() {
+            const list = document.getElementById('adminMovieList');
+            if (movies.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">No movies published yet.</p>`;
                 return;
             }
-            adminPin = newPin;
-            document.getElementById('new-pin-input').value = '';
 
-            if (db && currentUser) {
-                try {
-                    const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'ott_settings', 'config');
-                    await setDoc(settingsRef, { adminPin: newPin }, { merge: true });
-                } catch (e) {
-                    console.warn('PIN save error:', e);
-                }
-            }
-            showToast(`Admin PIN updated to ${newPin}!`, 'success');
-        };
-
-        window.exportCatalogJSON = function() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(movies, null, 2));
-            const a = document.createElement('a');
-            a.href = dataStr;
-            a.download = `cinevault_movies_${new Date().toISOString().slice(0,10)}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            showToast('Backup JSON downloaded', 'success');
-        };
-
-        window.importCatalogJSON = function(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = async function(e) {
-                try {
-                    const imported = JSON.parse(e.target.result);
-                    if (Array.isArray(imported)) {
-                        movies = imported;
-                        if (db && currentUser) {
-                            for (const m of movies) {
-                                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ott_movies', m.id), m);
-                            }
-                        }
-                        renderApp();
-                        renderAdminMovieList();
-                        showToast(`Successfully imported ${movies.length} movies!`, 'success');
-                    }
-                } catch (err) {
-                    showToast('Invalid JSON backup file!', 'error');
-                }
-            };
-            reader.readAsText(file);
-        };
-
-        window.openHelpModal = function() {
-            const m = document.getElementById('help-modal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-            lucide.createIcons();
-        };
-
-        // =====================================================================
-        // CUSTOM TOAST NOTIFICATION
-        // =====================================================================
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            
-            const colors = {
-                success: 'bg-emerald-600 border-emerald-400/30 text-white',
-                error: 'bg-red-600 border-red-400/30 text-white',
-                info: 'bg-brand-elevated border-white/15 text-white'
-            };
-
-            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
-            toast.innerHTML = `<span>${message}</span>`;
-
-            container.appendChild(toast);
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            list.innerHTML = movies.map(movie => `
+                <div class="flex items-center justify-between bg-slate-950 border border-slate-800 p-3 rounded-xl">
+                    <div class="flex items-center space-x-3 overflow-hidden">
+                        <img src="${escapeHtml(movie.poster)}" class="w-10 h-14 object-cover rounded-lg bg-slate-900" onerror="this.src='https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=100&auto=format&fit=crop'">
+                        <div class="truncate">
+                            <h5 class="text-xs font-bold text-white truncate">${escapeHtml(movie.title)}</h5>
+                            <span class="text-[10px] text-slate-500 truncate block">${escapeHtml(movie.url)}</span>
+                        </div>
+                    </div>
+                    <button onclick="deleteMovie('${movie.id}')" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 p-2 rounded-lg text-xs transition">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            `).join('');
         }
 
-        // Navbar scroll effect
-        window.addEventListener('scroll', () => {
-            const nav = document.getElementById('navbar');
-            if (window.scrollY > 40) {
-                nav.classList.add('bg-brand-dark/95', 'border-b', 'border-white/10');
-            } else {
-                nav.classList.remove('bg-brand-dark/95', 'border-b', 'border-white/10');
-            }
-        });
+        // Handle Admin Upload
+        window.handleUploadMovie = async function(event) {
+            event.preventDefault();
+            const btn = document.getElementById('publishBtn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i><span>Publishing...</span>`;
 
-        // Start App
-        window.addEventListener('DOMContentLoaded', () => {
-            initCloudSync();
-        });
+            const title = document.getElementById('movieTitle').value.trim();
+            const poster = document.getElementById('moviePoster').value.trim();
+            const url = document.getElementById('movieUrl').value.trim();
+            const desc = document.getElementById('movieDesc').value.trim();
+
+            try {
+                await addDoc(collection(db, "movies"), {
+                    title,
+                    poster,
+                    url,
+                    desc,
+                    createdAt: Date.now()
+                });
+                document.getElementById('uploadForm').reset();
+                alert("Movie published successfully to cloud database!");
+            } catch (error) {
+                console.error("Error adding document: ", error);
+                alert("Failed to publish movie. Check console for details.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i><span>Publish Movie</span>`;
+            }
+        }
+
+        // Delete Movie
+        window.deleteMovie = async function(id) {
+            if (confirm("Are you sure you want to delete this movie?")) {
+                try {
+                    await deleteDoc(doc(db, "movies", id));
+                } catch (error) {
+                    console.error("Error removing document: ", error);
+                    alert("Failed to delete movie.");
+                }
+            }
+        }
+
+        // Global Helpers
+        window.openPlayer = function(id) {
+            const movie = movies.find(m => m.id === id);
+            if (!movie) return;
+
+            document.getElementById('playerTitle').innerText = movie.title;
+            document.getElementById('playerDesc').innerText = movie.desc || '';
+            document.getElementById('playerDownloadBtn').href = formatDriveLink(movie.url);
+
+            const container = document.getElementById('videoContainer');
+            const embedUrl = formatEmbedLink(movie.url);
+
+            if (embedUrl) {
+                container.innerHTML = `<iframe src="${embedUrl}" class="w-full h-full border-0" allowfullscreen allow="autoplay"></iframe>`;
+            } else {
+                container.innerHTML = `
+                    <div class="text-center p-6">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-500 text-3xl mb-2"></i>
+                        <h4 class="text-white font-semibold text-sm mb-1">Direct Stream Not Available</h4>
+                        <p class="text-slate-400 text-xs mb-4">This link cannot be embedded directly. Click below to watch or download.</p>
+                        <a href="${escapeHtml(movie.url)}" target="_blank" class="inline-flex items-center space-x-2 bg-rose-600 text-white px-4 py-2 rounded-xl text-xs font-semibold">
+                            <span>Open Video Link</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                    </div>
+                `;
+            }
+
+            document.getElementById('playerModal').classList.remove('hidden');
+        }
+
+        window.closePlayer = function() {
+            document.getElementById('playerModal').classList.add('hidden');
+            document.getElementById('videoContainer').innerHTML = '';
+        }
+
+        window.goHome = function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.openAdminModal = function() {
+            document.getElementById('adminPinModal').classList.remove('hidden');
+            document.getElementById('adminPinInput').value = '';
+            document.getElementById('adminPinInput').focus();
+        }
+
+        window.closeAdminPinModal = function() {
+            document.getElementById('adminPinModal').classList.add('hidden');
+        }
+
+        window.handleAdminLogin = function(event) {
+            event.preventDefault();
+            const pin = document.getElementById('adminPinInput').value;
+            if (pin === "1234") {
+                closeAdminPinModal();
+                document.getElementById('adminDashboardModal').classList.remove('hidden');
+            } else {
+                alert("Incorrect PIN! Default PIN is 1234.");
+            }
+        }
+
+        window.closeAdminDashboard = function() {
+            document.getElementById('adminDashboardModal').classList.add('hidden');
+        }
+
+        function formatDriveLink(url) {
+            if (!url) return '#';
+            if (url.includes('drive.google.com')) {
+                const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+                if (match && match[1]) {
+                    return `https://drive.google.com/uc?export=download&id=${match[1]}`;
+                }
+            }
+            return url;
+        }
+
+        function formatEmbedLink(url) {
+            if (!url) return null;
+            if (url.includes('drive.google.com')) {
+                const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+                if (match && match[1]) {
+                    return `https://drive.google.com/file/d/${match[1]}/preview`;
+                }
+            }
+            if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                let videoId = '';
+                if (url.includes('youtu.be/')) {
+                    videoId = url.split('youtu.be/')[1].split('?')[0];
+                } else if (url.includes('watch?v=')) {
+                    videoId = url.split('watch?v=')[1].split('&')[0];
+                }
+                if (videoId) {
+                    return `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+                }
+            }
+            return null;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        // Initialize Realtime Sync on load
+        initRealtimeSync();
     </script>
 </body>
 </html>
